@@ -7,6 +7,7 @@ import com.cronutils.model.time.ExecutionTime
 import com.cronutils.parser.CronParser
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -32,7 +33,8 @@ class CronDescriptorService {
     fun nextRun(expr: String): String {
         val cron = parser.parse(expr)
         val executionTime = ExecutionTime.forCron(cron)
-        val now = ZonedDateTime.now()
+        val zoneId = ZoneId.of(DescCronSettings.instance.timezone)
+        val now = ZonedDateTime.now(zoneId)
         val nextExecution = executionTime.nextExecution(now)
         return nextExecution.get().format(formatter)
     }
@@ -40,7 +42,8 @@ class CronDescriptorService {
     fun previousRun(expr: String): String {
         val cron = parser.parse(expr)
         val executionTime = ExecutionTime.forCron(cron)
-        val now = ZonedDateTime.now()
+        val zoneId = ZoneId.of(DescCronSettings.instance.timezone)
+        val now = ZonedDateTime.now(zoneId)
         val nextExecution = executionTime.lastExecution(now)
         return nextExecution.get().format(formatter)
     }
